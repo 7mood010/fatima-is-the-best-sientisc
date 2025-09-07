@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scientist Fatima — Protist Microscope ID Trainer + Quiz</title>
+<style>
+:root{
+  --bg:#0b1021; --panel:#12183a; --muted:#aeb6f4; --ink:#eef1ff;
+  --accent:#74a7ff; --accent2:#8ef5c4; --warn:#ff7676; --line:#253069;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial}
+a{color:var(--accent)}
+header{padding:28px 16px;border-bottom:1px solid var(--line)}
+h1{margin:0}
+.sub{color:var(--muted);margin:.5rem 0 0}
+nav.tabs{display:flex;gap:.5rem;margin-top:14px;flex-wrap:wrap}
+nav.tabs button{background:#182158;border:1px solid #29357d;color:var(--ink);
+  padding:10px 14px;border-radius:10px;cursor:pointer}
+nav.tabs button.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(116,167,255,.25) inset}
+main{max-width:1100px;margin:0 auto;padding:18px 16px}
+.section{display:none} .section.active{display:block}
+
+.grid{display:grid;gap:14px}
+.cards{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h3{margin:.3rem 0}
+.badge{display:inline-block;background:#16214a;border:1px solid #2c3b86;color:#c7d6ff;
+  border-radius:999px;padding:2px 8px;font-size:.8rem}
+.pill{display:inline-block;background:#121e41;border:1px solid #2c3b86;border-radius:8px;
+  padding:2px 8px;font-size:.8rem;margin:4px 6px 0 0;color:#cfd7ff}
+.small{color:var(--muted)}
+ul{margin:.4rem 0 .2rem 1rem}
+.hr{border-top:1px dashed var(--line);margin:.6rem 0}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+
+.btn{padding:10px 14px;border-radius:10px;border:1px solid transparent;cursor:pointer}
+.btn-primary{background:var(--accent);color:#091432}
+.btn-secondary{background:#233065;border:1px solid #344289;color:var(--ink)}
+.btn-ghost{background:transparent;border:1px solid #344289;color:var(--ink)}
+
+.flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.justify{display:flex;justify-content:space-between;align-items:center}
+.center{text-align:center}
+.kbd{font:500 0.8rem/1.2 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  background:#0e1430;border:1px solid #2a3570;padding:2px 6px;border-radius:6px;color:#cfe1ff}
+
+#trainer .choices button,#quiz .choices button{
+  background:#121c42;border:1px solid #2a3471;color:var(--ink);
+  border-radius:10px;padding:10px;text-align:left;cursor:pointer
+}
+.correct{border-color:var(--accent2);box-shadow:0 0 0 2px rgba(142,245,196,.25) inset}
+.wrong{border-color:var(--warn);box-shadow:0 0 0 2px rgba(255,118,118,.25) inset}
+.disabled{pointer-events:none;opacity:.85}
+.score{color:var(--muted)}
+.badge-level{background:#10253f;border:1px solid #1e4673;border-radius:8px;padding:2px 8px;margin-left:6px}
+blockquote.fun{margin:8px 0;padding:8px 12px;background:#0d1435;border-left:4px solid var(--accent2);color:#d7ffef;border-radius:8px}
+footer{border-top:1px solid var(--line);padding:16px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>Scientist Fatima 🔬</h1>
+  <p class="sub">Microscope Identification Trainer + Quiz for plant-like protists (with one protozoan for contrast).</p>
+  <nav class="tabs">
+    <button class="active" data-tab="study">Study</button>
+    <button data-tab="trainer">ID Trainer</button>
+    <button data-tab="quiz">Quiz</button>
+    <button data-tab="sources">Sources</button>
+    <a href="master.html" class="btn-master">Master Quiz</a>
+
+  </nav>
+</header>
+
+<main>
+  <!-- STUDY -->
+  <section id="study" class="section active">
+    <div class="panel center" style="margin-bottom:14px">
+      <strong>How to use:</strong> Read the cards → run the <span class="kbd">ID Trainer</span> for fast “what am I?” drills → finish with the <span class="kbd">Quiz</span>.  
+      Everything here is distilled from reputable sources (see <em>Sources</em> tab).
+    </div>
+    <div id="cards" class="grid cards"></div>
+  </section>
+
+  <!-- TRAINER -->
+  <section id="trainer" class="section">
+    <div class="panel">
+      <div class="justify">
+        <h2>Microscopic ID Trainer</h2>
+        <div>
+          <span class="score">Streak: <span id="streak">0</span></span>
+          <span class="badge-level" id="level">Level 1</span>
+        </div>
+      </div>
+      <p class="small">You’ll see a microscopy description. Choose the correct organism. Hints unlock if you miss once. Keep your streak to level up!</p>
+      <div id="prompt" class="panel" style="margin-top:10px"></div>
+      <div class="grid choices" id="t-choices" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:10px"></div>
+      <div class="flex" style="margin-top:10px">
+        <button id="next-train" class="btn btn-primary">Next</button>
+        <button id="show-hint" class="btn btn-secondary">Hint</button>
+        <button id="reset-train" class="btn btn-ghost">Reset</button>
+      </div>
+      <blockquote id="hint" class="fun" style="display:none"></blockquote>
+      <blockquote id="funfact" class="fun" style="display:none"></blockquote>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="section">
+    <div class="panel">
+      <div class="justify"><h2>Final Quiz</h2><div class="score">Score: <span id="q-score">0</span>/12</div></div>
+      <p class="small">12 questions. Mixture of ID cues, definitions, and “which difference?” items. Replay to get a perfect 12!</p>
+      <div id="q-box" class="panel"></div>
+      <div class="choices grid" id="q-choices" style="grid-template-columns:1fr;margin-top:10px"></div>
+      <div class="flex" style="margin-top:10px">
+        <button id="q-next" class="btn btn-primary" disabled>Next</button>
+        <button id="q-retry" class="btn btn-secondary" style="display:none">Try Again</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOURCES -->
+  <section id="sources" class="section">
+    <div class="panel">
+      <h2>References</h2>
+      <ul>
+        <li>did anyone say References and resources bahhaha they call me batamna i mean 7mood ai lol 
+
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>© Scientist Fatima — Microscopic ID Trainer.</footer>
+
+<script>
+/* ---------- DATA (facts condensed from cited sources) ---------- */
+const SPECIES = [
+  {
+    key:"diatoms",
+    name:"Diatoms",
+    type:"Algae · Unicellular",
+    pigment:"chlorophyll a,c + xanthophylls",
+    id:[
+      "Geometric 'glassy' cells with intricate patterns (circles, ovals, boat- or triangle-shapes)",
+      "Silica (SiO₂) frustule; golden-brown tint; often non-motile in light microscopy"
+    ],
+    diff:["Only group here with a rigid glass wall", "No flagella visible in light microscope"],
+    why:"Huge oxygen contributors and base of aquatic food webs; frustules used as filters/polishes (diatomite).",
+    fun:"Each species has a unique frustule pattern—like microscopic snowflakes."
+  },
+  {
+    key:"euglena",
+    name:"Euglena",
+    type:"Algae-like protist · Unicellular · Mixotroph",
+    pigment:"chlorophyll a,b (can feed heterotrophically in dark)",
+    id:[
+      "Small, green, flexible cell (pellicle instead of wall)",
+      "Single visible anterior flagellum; swims actively; may change shape"
+    ],
+    diff:["Mixotrophic; flexible pellicle, not rigid wall","Looks animal-like when feeding"],
+    why:"Model of nutritional flexibility (autotrophy ↔ heterotrophy).",
+    fun:"If you dark-adapt Euglena, it can switch to eating like an animal."
+  },
+  {
+    key:"chlamy",
+    name:"Chlamydomonas",
+    type:"Green algae · Unicellular",
+    pigment:"chlorophyll a,b; starch storage",
+    id:[
+      "Tiny, egg-shaped unicell with a large single chloroplast",
+      "Two anterior flagella; swims like a little egg"
+    ],
+    diff:["Simpler than Volvox (no colony)","Flagellated but clearly a single cell"],
+    why:"Classic lab organism for photosynthesis and flagellar studies.",
+    fun:"Its light-sensing eyespot helps it swim toward light."
+  },
+  {
+    key:"volvox",
+    name:"Volvox",
+    type:"Green algae · Colonial",
+    pigment:"chlorophyll a,b",
+    id:[
+      "Hollow spherical colony (rolling green ball) of many tiny cells",
+      "Each small cell has flagella; the whole colony spins/rolls"
+    ],
+    diff:["Only hollow colony here","Daughters may appear as small spheres inside"],
+    why:"Shows division of labor and colony organization in algae.",
+    fun:"The colony’s flagella beat in coordination—like a tiny rowing team."
+  },
+  {
+    key:"zygnema",
+    name:"Zygnema",
+    type:"Green algae · Filamentous",
+    pigment:"chlorophyll a,b",
+    id:[
+      "Unbranched filaments (chains of rectangular cells)",
+      "Each cell contains TWO distinct star-shaped chloroplasts"
+    ],
+    diff:["Two star chloroplasts is the giveaway","Can form conjugation tubes during sex"],
+    why:"Common still-water filamentous alga; helpful for learning chloroplast forms.",
+    fun:"Those star chloroplasts are called ‘stellate’ chloroplasts."
+  },
+  {
+    key:"spirogyra",
+    name:"Spirogyra",
+    type:"Green algae · Filamentous",
+    pigment:"chlorophyll a,b",
+    id:[
+      "Unbranched filaments with SPIRAL ribbon chloroplasts",
+      "Conjugation tubes may link neighboring filaments"
+    ],
+    diff:["Spiral chloroplasts are unique here","Often seen as bright-green slimy mats"],
+    why:"Textbook example of conjugation in algae.",
+    fun:"Its mucilage coat makes ponds feel ‘slippery’.",
+  },
+  {
+    key:"fucus",
+    name:"Fucus (brown algae)",
+    type:"Phaeophyta · Multicellular thallus",
+    pigment:"fucoxanthin (olive-brown)",
+    id:[
+      "Flattened brown thallus with holdfast; often swollen tips (conceptacles)",
+      "Marine intertidal; tissue looks more plant-like/complex"
+    ],
+    diff:["Only big brown thallus here","Conceptacles house oogonia & antheridia"],
+    why:"Model brown alga for rocky shores.",
+    fun:"Air bladders help some brown algae float toward sunlight."
+  },
+  {
+    key:"red",
+    name:"Red algae (Rhodophyta)",
+    type:"Mostly multicellular",
+    pigment:"phycoerythrin (absorbs blue light well)",
+    id:[
+      "Reddish thallus; NO flagella in any stage",
+      "Common in marine habitats; can live deeper due to pigment"
+    ],
+    diff:["Never flagellated","Often used to make agar/carrageenan"],
+    why:"Ecologically important and economically useful.",
+    fun:"Agar plates you use in labs often come from red algae."
+  },
+  // contrast item
+  {
+    key:"paramecium",
+    name:"Paramecium (protozoan)",
+    type:"Ciliate · Unicellular heterotroph",
+    pigment:"none (non-photosynthetic)",
+    id:[
+      "Slipper-shaped cell covered with short cilia; very fast smooth swimming",
+      "Contractile vacuoles; macro- and micronucleus"
+    ],
+    diff:["Only ciliate here","Has an oral groove for feeding"],
+    why:"Added to avoid confusing algae with ciliates during ID.",
+    fun:"It can ‘escape’ by reversing cilia beat when bumped."
+  }
+];
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('nav.tabs button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById(b.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------- Study Cards ---------- */
+const cards = document.getElementById('cards');
+cards.innerHTML = SPECIES.map(s=>`
+  <article class="card">
+    <span class="badge">${s.type}</span>
+    <h3>${s.name}</h3>
+    <div class="small">Pigments: ${s.pigment}</div>
+    <div class="hr"></div>
+    <div><strong>Microscopic ID</strong><ul>${s.id.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div class="hr"></div>
+    <div><strong>How to tell apart</strong><ul>${s.diff.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div class="hr"></div>
+    <p>${s.why}</p>
+    <span class="pill">Fun fact</span>
+    <p class="small">${s.fun}</p>
+  </article>
+`).join('');
+
+/* ---------- Trainer (What am I?) ---------- */
+const facts = [
+  ...SPECIES.flatMap(s => s.id.map(line=>({key:s.key, name:s.name, text:line, hint:s.diff[0]||"", fun:s.fun}))),
+  // a few “difference” style prompts
+  {key:"spirogyra", name:"Spirogyra", text:"Under light microscopy you see long unbranched filaments where each cell contains ribbon-like chloroplasts arranged in spirals.", hint:"Look for spiral green bands.", fun:"Those spiral bands can be multiple per cell!"},
+  {key:"zygnema", name:"Zygnema", text:"Filaments show two distinct star-shaped chloroplasts in each rectangular cell.", hint:"Count chloroplasts: two stars per cell.", fun:"‘Zygo-’ hints at ‘paired’ chloroplasts."},
+  {key:"volvox", name:"Volvox", text:"A rolling, hollow green sphere made of many tiny flagellated cells.", hint:"Hollow colony ball.", fun:"Baby colonies may appear as small spheres inside the big one."},
+  {key:"diatoms", name:"Diatoms", text:"Tiny geometric shapes with glassy walls and ornate patterns; golden-brown hue.", hint:"Silica frustule.", fun:"Their fossils form diatomaceous earth."}
+];
+function sample(arr,n){
+  const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a.slice(0,n);
+}
+let streak=0, level=1, current=null, missed=false;
+const promptEl=document.getElementById('prompt');
+const tChoices=document.getElementById('t-choices');
+const streakEl=document.getElementById('streak');
+const levelEl=document.getElementById('level');
+const hintEl=document.getElementById('hint');
+const funEl=document.getElementById('funfact');
+
+function nextTrainer(){
+  hintEl.style.display="none"; funEl.style.display="none"; missed=false;
+  current = facts[Math.floor(Math.random()*facts.length)];
+  promptEl.innerHTML = `<strong>Microscopy Description:</strong><br>${current.text}`;
+  const names = sample(SPECIES.map(s=>s.name),4);
+  if(!names.includes(current.name)){ names[Math.floor(Math.random()*4)] = current.name; }
+  const shuffled = sample(names,4);
+  tChoices.innerHTML = "";
+  shuffled.forEach(n=>{
+    const b=document.createElement('button');
+    b.textContent=n;
+    b.addEventListener('click',()=>{
+      document.querySelectorAll('#t-choices button').forEach(x=>x.classList.add('disabled'));
+      if(n===current.name){ b.classList.add('correct'); streak++; if(streak%4===0) level++; streakEl.textContent=streak; levelEl.textContent=`Level ${level}`;
+        funEl.textContent = "Fun fact: " + current.fun; funEl.style.display="block";
+      } else { b.classList.add('wrong'); document.querySelectorAll('#t-choices button').forEach(x=>{ if(x.textContent===current.name) x.classList.add('correct'); }); streak=0; streakEl.textContent=streak; missed=true; }
+    });
+    tChoices.appendChild(b);
+  });
+}
+document.getElementById('next-train').addEventListener('click',nextTrainer);
+document.getElementById('show-hint').addEventListener('click',()=>{ hintEl.textContent="Hint: "+(current.hint||"Consider pigment, shape, and structures."); hintEl.style.display="block"; });
+document.getElementById('reset-train').addEventListener('click',()=>{ streak=0; level=1; streakEl.textContent=0; levelEl.textContent="Level 1"; nextTrainer(); });
+nextTrainer();
+
+/* ---------- Quiz ---------- */
+const bank = [
+  // ID cue multiple choice
+  {type:"mc", q:"Which organism shows spiral ribbon chloroplasts in each cell of a filament?", choices:["Spirogyra","Zygnema","Volvox","Diatoms"], a:0},
+  {type:"mc", q:"Two star-shaped chloroplasts per cell is diagnostic of:", choices:["Zygnema","Chlamydomonas","Euglena","Red algae"], a:0},
+  {type:"mc", q:"Glassy geometric cell walls made of silica indicate:", choices:["Diatoms","Fucus","Volvox","Paramecium"], a:0},
+  {type:"mc", q:"A rolling hollow green sphere made of many tiny cells is:", choices:["Volvox","Chlamydomonas","Spirogyra","Red algae"], a:0},
+  {type:"mc", q:"Small flexible green cell with an anterior flagellum (pellicle):", choices:["Euglena","Chlamydomonas","Fucus","Zygnema"], a:0},
+  {type:"mc", q:"Brown/olive thallus with conceptacles at tips belongs to:", choices:["Fucus","Red algae","Diatoms","Volvox"], a:0},
+  {type:"mc", q:"No flagella at any life stage, reddish due to phycoerythrin:", choices:["Red algae","Chlamydomonas","Euglena","Spirogyra"], a:0},
+  {type:"mc", q:"Slipper-shaped, covered with cilia (contrast item):", choices:["Paramecium","Volvox","Diatoms","Fucus"], a:0},
+  // definitions / differences (T/F style)
+  {type:"tf", q:"Chlamydomonas is unicellular with two flagella and a single large chloroplast.", a:true},
+  {type:"tf", q:"Zygnema and Spirogyra are both filamentous, but Spirogyra lacks star-shaped chloroplasts.", a:true},
+  {type:"tf", q:"Diatoms commonly show visible flagella under the light microscope.", a:false},
+  {type:"tf", q:"Volvox is the only hollow spherical colony in this set.", a:true},
+  // “which difference?” single-choice
+  {type:"mc", q:"Which feature best separates red algae from brown algae in this set?", choices:["No flagella at any stage","Presence of conceptacles","Silica frustules","Pellicle"], a:0},
+  {type:"mc", q:"Which organism is most likely to form conjugation tubes between filaments?", choices:["Spirogyra","Euglena","Volvox","Paramecium"], a:0},
+];
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
+let qIndex=0, qScore=0, qSet=[];
+const qBox=document.getElementById('q-box'), qChoices=document.getElementById('q-choices');
+const qNext=document.getElementById('q-next'), qRetry=document.getElementById('q-retry');
+
+function startQuiz(){
+  qIndex=0; qScore=0; document.getElementById('q-score').textContent=qScore;
+  qSet = shuffle([...bank]).slice(0,12);
+  qRetry.style.display="none"; qNext.disabled=true;
+  renderQ();
+}
+function renderQ(){
+  qNext.disabled=true; qChoices.innerHTML="";
+  const item=qSet[qIndex];
+  qBox.innerHTML = `<strong>Q${qIndex+1} of ${qSet.length}:</strong> ${item.q}`;
+  if(item.type==="mc"){
+    const opts = shuffle([...item.choices]);
+    opts.forEach(opt=>{
+      const b=document.createElement('button'); b.textContent=opt;
+      b.addEventListener('click',()=>{
+        document.querySelectorAll('#q-choices button').forEach(x=>x.classList.add('disabled'));
+        if(item.choices.indexOf(opt)===item.a){ b.classList.add('correct'); qScore++; }
+        else {
+          b.classList.add('wrong');
+          const correct=item.choices[item.a];
+          document.querySelectorAll('#q-choices button').forEach(x=>{ if(x.textContent===correct) x.classList.add('correct'); });
+        }
+        document.getElementById('q-score').textContent=qScore; qNext.disabled=false;
+      });
+      qChoices.appendChild(b);
+    });
+  } else { // true/false
+    ["True","False"].forEach(tf=>{
+      const b=document.createElement('button'); b.textContent=tf;
+      b.addEventListener('click',()=>{
+        document.querySelectorAll('#q-choices button').forEach(x=>x.classList.add('disabled'));
+        const chosen = (tf==="True");
+        if(chosen===item.a){ b.classList.add('correct'); qScore++; }
+        else { b.classList.add('wrong'); }
+        document.getElementById('q-score').textContent=qScore; qNext.disabled=false;
+      });
+      qChoices.appendChild(b);
+    });
+  }
+}
+qNext.addEventListener('click',()=>{
+  qIndex++;
+  if(qIndex>=qSet.length){
+    qBox.innerHTML = `<strong>Result:</strong> You scored ${qScore}/${qSet.length} (${Math.round(100*qScore/qSet.length)}%).`;
+    qChoices.innerHTML = "";
+    qNext.disabled=true; qRetry.style.display="inline-block";
+  } else { renderQ(); }
+});
+qRetry.addEventListener('click',startQuiz);
+startQuiz();
+</script>
+</body>
+</html>

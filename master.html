@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Master Quiz — Scientist Fatima</title>
+<style>
+:root{
+  --bg:#0b1021; --panel:#12183a; --muted:#aeb6f4; --ink:#eef1ff;
+  --accent:#74a7ff; --accent2:#8ef5c4; --warn:#ff6d6d; --line:#253069;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* Header */
+header{padding:24px 16px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:1.15rem}
+.sub{color:var(--muted);margin:4px 0 0}
+
+/* Buttons */
+.btn{padding:10px 14px;border-radius:10px;border:1px solid #344289;background:#233065;color:var(--ink);cursor:pointer}
+.btn[disabled]{opacity:.6;cursor:not-allowed}
+.btn-ghost{background:transparent;border:1px solid #344289}
+.btn-primary{background:var(--accent);color:#091432;border-color:transparent}
+.btn-link{background:transparent;border:1px solid transparent;color:var(--accent);padding:0}
+
+/* Layout */
+main{max-width:1100px;margin:0 auto;padding:18px 16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.mq-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mq-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mq-note{color:var(--muted);margin:.5rem 0 1rem}
+.mq-scorebar{display:flex;justify-content:space-between;align-items:center;
+  background:#0f1533;border:1px solid #263371;border-radius:10px;padding:8px 12px;margin-bottom:10px}
+.mq-percent{color:#cfe1ff}
+.mq-section{max-width:1100px;margin:0 auto}
+.mq-list{display:grid;gap:12px}
+
+/* Question cards */
+.mq-q{background:#0e1431;border:1px solid #24306a;border-radius:12px;padding:12px}
+.mq-q h3{margin:0 0 6px 0;font-size:1rem}
+.mq-choices{display:grid;gap:8px;margin-top:8px}
+.mq-choice{background:#121c42;border:1px solid #2a3471;color:var(--ink);border-radius:10px;padding:10px;text-align:left;cursor:pointer}
+.mq-choice.correct{border-color:#9af2c9;background:#123a28}   /* light green vibe */
+.mq-choice.wrong{border-color:#ff6d6d;background:#3a1212}     /* red vibe */
+.mq-choice.disabled{pointer-events:none;opacity:.9}
+
+/* Footer strip */
+.mq-footer{display:flex;align-items:center;gap:12px;margin-top:12px}
+.mq-result{color:#cfe1ff}
+
+/* Sources */
+.sources{margin-top:16px}
+.sources summary{cursor:pointer}
+.small{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Scientist Fatima — Master Quiz (Vertical)</h1>
+    <p class="sub">Microscopic ID trainer on plant-like protists (+1 protozoan for contrast)</p>
+  </div>
+  <a class="btn btn-ghost" href="index.html" title="Back to Study Page">← Back to Home</a>
+</header>
+
+<main>
+  <section id="master-quiz" class="mq-section">
+    <div class="panel">
+      <div class="mq-head">
+        <h2 style="margin:0">Master Quiz</h2>
+        <div class="mq-controls">
+          <label>Number of questions:
+            <select id="mq-count" class="btn-ghost" style="padding:8px 10px;border-radius:8px">
+              <option value="10">10</option>
+              <option value="20" selected>20</option>
+              <option value="30">30</option>
+            </select>
+          </label>
+          <button id="mq-start" class="btn btn-primary">Start</button>
+          <button id="mq-reset" class="btn btn-ghost" disabled>Reset</button>
+        </div>
+      </div>
+
+      <p class="mq-note">Click an answer to get instant feedback. <strong>Green</strong> = correct, <strong>Red</strong> = wrong. Each question locks after one attempt.</p>
+
+      <div class="mq-scorebar">
+        <span>Score: <strong id="mq-score">0</strong>/<span id="mq-total">0</span></span>
+        <span id="mq-percent">0%</span>
+      </div>
+
+      <div id="mq-list" class="mq-list"></div>
+
+      <div class="mq-footer">
+        <button id="mq-finish" class="btn btn-primary" disabled>Finish</button>
+        <div id="mq-result" class="mq-result" aria-live="polite"></div>
+      </div>
+
+
+  </section>
+</main>
+
+<script>
+/* ===== MASTER QUIZ (Vertical) =====
+   Question bank — statements derived from OpenStax Biology 2e + Britannica (see Sources). */
+const MQ_BANK = [
+  // MC — ID cues
+  {type:'mc', q:'Which organism shows spiral ribbon chloroplasts in each cell of a filament?', choices:['Spirogyra','Zygnema','Volvox','Diatoms'], a:0},
+  {type:'mc', q:'Two star-shaped chloroplasts per cell indicate:', choices:['Zygnema','Spirogyra','Chlamydomonas','Red algae'], a:0},
+  {type:'mc', q:'Glassy geometric cell walls made of silica indicate:', choices:['Diatoms','Euglena','Fucus','Paramecium'], a:0},
+  {type:'mc', q:'A rolling hollow green sphere of many tiny flagellated cells:', choices:['Volvox','Chlamydomonas','Red algae','Spirogyra'], a:0},
+  {type:'mc', q:'Small flexible green cell with a pellicle and anterior flagellum:', choices:['Euglena','Chlamydomonas','Fucus','Zygnema'], a:0},
+  {type:'mc', q:'Brown/olive thallus with conceptacles at tips belongs to:', choices:['Fucus','Red algae','Volvox','Diatoms'], a:0},
+  {type:'mc', q:'No flagella at any life stage and reddish due to phycoerythrin:', choices:['Red algae','Chlamydomonas','Euglena','Spirogyra'], a:0},
+  {type:'mc', q:'Slipper-shaped cell covered with cilia (contrast protozoan):', choices:['Paramecium','Volvox','Diatoms','Fucus'], a:0},
+  {type:'mc', q:'Egg-shaped unicell with a large chloroplast and two anterior flagella:', choices:['Chlamydomonas','Euglena','Zygnema','Fucus'], a:0},
+  {type:'mc', q:'Which is most likely to show conjugation tubes between neighboring filaments?', choices:['Spirogyra','Euglena','Volvox','Paramecium'], a:0},
+
+  // MC — pigments / ecology
+  {type:'mc', q:'Which pigment gives brown algae their olive color?', choices:['Fucoxanthin','Phycoerythrin','Chlorophyll b','Carotene'], a:0},
+  {type:'mc', q:'Which group can live deeper due to absorbing blue light efficiently?', choices:['Red algae (Rhodophyta)','Diatoms','Volvox','Zygnema'], a:0},
+  {type:'mc', q:'Major oxygen contributors with siliceous frustules that form diatomaceous earth:', choices:['Diatoms','Fucus','Paramecium','Euglena'], a:0},
+
+  // MC — “tell apart”
+  {type:'mc', q:'Which is colonial and hollow vs. a single cell with two flagella?', choices:['Volvox vs. Chlamydomonas','Zygnema vs. Spirogyra','Fucus vs. Red algae','Euglena vs. Diatoms'], a:0},
+  {type:'mc', q:'Which feature best separates red algae from brown algae in this set?', choices:['No flagella at any stage (red)','Presence of conceptacles (brown)','Silica frustules','Pellicle'], a:0},
+  {type:'mc', q:'Which two are filamentous green algae?', choices:['Zygnema & Spirogyra','Volvox & Chlamydomonas','Euglena & Diatoms','Fucus & Red algae'], a:0},
+
+  // T/F
+  {type:'tf', q:'Chlamydomonas is unicellular with two flagella and a single large chloroplast.', a:true},
+  {type:'tf', q:'Diatoms commonly show visible flagella under the light microscope.', a:false},
+  {type:'tf', q:'Volvox is the only hollow spherical colony in this set.', a:true},
+  {type:'tf', q:'Zygnema has spiral ribbon chloroplasts.', a:false},   // Zygnema has TWO star-shaped
+  {type:'tf', q:'Red algae have no flagella at any life stage.', a:true},
+  {type:'tf', q:'Fucus is a marine brown alga with conceptacles containing oogonia and antheridia.', a:true},
+
+  // More MC to reach 30
+  {type:'mc', q:'Which item has a flexible pellicle instead of a rigid wall?', choices:['Euglena','Diatoms','Fucus','Red algae'], a:0},
+  {type:'mc', q:'Which appears as geometric patterns (circles/boats/triangles) under the microscope?', choices:['Diatoms','Volvox','Chlamydomonas','Paramecium'], a:0},
+  {type:'mc', q:'Which pair is best associated with freshwater slimy mats and conjugation?', choices:['Spirogyra','Euglena','Chlamydomonas','Fucus'], a:0},
+  {type:'mc', q:'Which is most likely marine and attached by a holdfast?', choices:['Fucus','Zygnema','Chlamydomonas','Paramecium'], a:0},
+  {type:'mc', q:'Which organism’s colonies can contain visible daughter colonies inside?', choices:['Volvox','Diatoms','Red algae','Zygnema'], a:0},
+  {type:'mc', q:'Which unicellular alga is often used in labs for flagellar studies and has an eyespot?', choices:['Chlamydomonas','Euglena','Spirogyra','Diatoms'], a:0},
+  {type:'mc', q:'Which contrast organism is a heterotroph with an oral groove and cilia?', choices:['Paramecium','Volvox','Euglena','Red algae'], a:0},
+  {type:'mc', q:'Which statement about Zygnema is correct?', choices:['It has two star-shaped chloroplasts per cell','It forms a hollow spherical colony','It has a silica frustule','It is a ciliate'], a:0},
+  {type:'mc', q:'Which statement about Spirogyra is correct?', choices:['It has spiral chloroplasts','It is red due to phycoerythrin','It has conceptacles','It is covered in cilia'], a:0},
+  {type:'mc', q:'Which statement about red algae is correct?', choices:['They are used to make agar & carrageenan','They form diatomaceous earth','They swim using flagella','They have a pellicle'], a:0},
+];
+
+function mqShuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+const mqList = document.getElementById('mq-list');
+const mqStart = document.getElementById('mq-start');
+const mqReset = document.getElementById('mq-reset');
+const mqFinish = document.getElementById('mq-finish');
+const mqScoreEl = document.getElementById('mq-score');
+const mqTotalEl = document.getElementById('mq-total');
+const mqPercent = document.getElementById('mq-percent');
+const mqCountSel = document.getElementById('mq-count');
+const mqResult = document.getElementById('mq-result');
+
+let mqSet = [];
+let mqScore = 0;
+let mqAnswered = 0;
+
+function mqRender(){
+  mqList.innerHTML = "";
+  mqSet.forEach((item, idx)=>{
+    const wrap = document.createElement('article');
+    wrap.className = 'mq-q';
+    const title = document.createElement('h3');
+    title.textContent = `Q${idx+1}. ${item.q}`;
+    wrap.appendChild(title);
+
+    const choicesBox = document.createElement('div');
+    choicesBox.className = 'mq-choices';
+
+    if(item.type==='mc'){
+      const options = mqShuffle(item.choices);
+      options.forEach(opt=>{
+        const btn = document.createElement('button');
+        btn.className = 'mq-choice';
+        btn.textContent = opt;
+        btn.addEventListener('click', ()=>{
+          if(choicesBox.classList.contains('done')) return;
+          choicesBox.classList.add('done');
+          mqAnswered++;
+          const correctText = item.choices[item.a];
+          if(opt===correctText){ btn.classList.add('correct'); mqScore++; }
+          else {
+            btn.classList.add('wrong');
+            // Mark correct
+            [...choicesBox.querySelectorAll('.mq-choice')].forEach(b=>{
+              if(b.textContent===correctText) b.classList.add('correct');
+            });
+          }
+          // lock
+          [...choicesBox.querySelectorAll('.mq-choice')].forEach(b=>b.classList.add('disabled'));
+          mqUpdateScore();
+          mqMaybeEnableFinish();
+        });
+        choicesBox.appendChild(btn);
+      });
+    } else { // True/False
+      ['True','False'].forEach(tf=>{
+        const btn = document.createElement('button');
+        btn.className = 'mq-choice';
+        btn.textContent = tf;
+        btn.addEventListener('click', ()=>{
+          if(choicesBox.classList.contains('done')) return;
+          choicesBox.classList.add('done');
+          mqAnswered++;
+          const chosen = (tf==='True');
+          if(chosen===item.a){ btn.classList.add('correct'); mqScore++; }
+          else { btn.classList.add('wrong'); }
+          [...choicesBox.querySelectorAll('.mq-choice')].forEach(b=>b.classList.add('disabled'));
+          mqUpdateScore();
+          mqMaybeEnableFinish();
+        });
+        choicesBox.appendChild(btn);
+      });
+    }
+
+    wrap.appendChild(choicesBox);
+    mqList.appendChild(wrap);
+  });
+}
+
+function mqUpdateScore(){
+  mqScoreEl.textContent = mqScore;
+  mqPercent.textContent = (mqSet.length ? `${Math.round((mqScore / mqSet.length) * 100)}%` : `0%`);
+}
+
+function mqMaybeEnableFinish(){
+  // Enable finishing after at least one answer
+  mqFinish.disabled = (mqAnswered===0);
+}
+
+mqStart.addEventListener('click', ()=>{
+  mqScore = 0; mqAnswered = 0; mqResult.textContent = "";
+  const n = parseInt(mqCountSel.value, 10);
+  mqSet = mqShuffle(MQ_BANK).slice(0,n);
+  mqTotalEl.textContent = n;
+  mqUpdateScore();
+  mqRender();
+  mqFinish.disabled = true;
+  mqReset.disabled = false;
+});
+
+mqReset.addEventListener('click', ()=>{
+  mqList.innerHTML = "";
+  mqScore = 0; mqAnswered = 0; mqSet = [];
+  mqTotalEl.textContent = 0;
+  mqUpdateScore();
+  mqResult.textContent = "";
+  mqFinish.disabled = true;
+  mqReset.disabled = true;
+});
+
+mqFinish.addEventListener('click', ()=>{
+  if(!mqSet.length) return;
+  const pct = Math.round((mqScore / mqSet.length) * 100);
+  mqResult.textContent = `Final: ${mqScore}/${mqSet.length} (${pct}%).`;
+});
+</script>
+</body>
+</html>
